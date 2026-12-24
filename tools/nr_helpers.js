@@ -33,7 +33,10 @@ const p=await until(()=>[...document.querySelectorAll('.cdk-overlay-pane')].find
 const leaf=re=>[...p.querySelectorAll('*')].filter(e=>!e.children.length&&re.test(e.textContent.trim()))[0];if(!p.innerText.includes(title+'.zip')){leaf(/^Separate Files/).click();await sleep(300)}leaf(/^Filename \+ Index/).click();await sleep(300);
 const c0=DLN.length;[...p.querySelectorAll('button')].find(b=>/Download$/.test(b.innerText.trim())).click();await until(()=>DLN.slice(c0).some(x=>x[0].startsWith(title)),240000,'file');await sleep(400);await closeAll();LOG.push([title,Date.now()])};
 window.LOG=window.LOG||[];window.Q=window.Q||{done:[],err:[],cur:0,stop:true};
-window.list=async A=>{let bad=0;for(const n of A){if(Q.stop)break;Q.cur=CFG.pre+n;try{await nrBatch(n);Q.done.push(CFG.pre+n);bad=0}catch(e){Q.err.push([CFG.pre+n,e.message]);if(++bad>=4){Q.stop=true;break}await sleep(2000)}}Q.cur=0};
+// without internet: waits (a minute at a time, up to 12 hours) and takes the same batch again; with internet: 3 tries, then the next one, and a stop after 4 lost batches in a row
+window.online=async()=>{try{return (await fetch('https://raw.githubusercontent.com/stephanetibi/studymaps-audio/main/tools/arp_alias.tsv',{cache:'no-store'})).ok}catch(e){return false}};
+window.list=async A=>{let bad=0;for(const n of A){if(Q.stop)break;Q.cur=CFG.pre+n;let ok=false;for(let t=0,off=0;t<3&&!ok&&!Q.stop;){try{await nrBatch(n);ok=true}catch(e){Q.err.push([CFG.pre+n,e.message,new Date().toTimeString().slice(0,5)]);if(Q.err.length>60)Q.err.splice(5,20);await sleep(3000);if(await online())t++;else while(!(await online())&&off++<720&&!Q.stop)await sleep(60000)}}
+if(ok){Q.done.push(CFG.pre+n);bad=0}else if(++bad>=4){Q.stop=true;break}}Q.cur=0};
 window.plan=async(...S)=>{Q.stop=false;for(const [k,A] of S){if(Q.stop)break;const s=STAGE[k];for(let i=0;;i++){try{await pick(...s.v);await setPr(s.p);break}catch(e){Q.err.push(['stage '+k,e.message]);if(i>3){Q.stop=true;return}await sleep(3000)}}window.CFG=s.c;await list(A)}Q.stop=true};
 window.num=(a,b)=>Array.from({length:b-a+1},(_,i)=>String(a+i).padStart(3,'0'));
 window.stat=()=>JSON.stringify([new Date().toTimeString().slice(0,8),Q.cur,Q.stop,Q.done.length,Q.err,LOG.slice(-3).map(x=>[x[0],new Date(x[1]).toTimeString().slice(0,8)])]);
