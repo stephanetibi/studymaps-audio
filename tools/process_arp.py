@@ -18,10 +18,10 @@ def one(job):
 for z in sys.argv[1:]:
     tmp = tempfile.mkdtemp(); zipfile.ZipFile(z).extractall(tmp); jobs = []
     for f in glob.glob(tmp + '/*.mp3'):
-        m = re.match(r'(ARPB\d{3})_(\d+)_', os.path.basename(f))
+        m = re.match(r'(ARP[BX]\d{3})_(\d+)_', os.path.basename(f))
         if not m: continue
-        k = man.get((m.group(1), int(m.group(2))))
+        k = man.get((m.group(1).replace('X', 'B'), int(m.group(2))))
         if k: jobs.append((f, path(m.group(1), k)))
     with ThreadPoolExecutor(4) as ex: bad = sum(1 for r in ex.map(one, jobs) if r)
-    exp = sum(1 for (b, i) in man if b == os.path.basename(z)[:7])
+    exp = sum(1 for (b, i) in man if b == os.path.basename(z)[:7].replace('X', 'B'))
     print(os.path.basename(z), len(jobs), 'of', exp, 'bad', bad)
