@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 man={}
 for line in open('tts_text/languages/he/manifest_HE.tsv',encoding='utf-8'):
     b,i,k,t=line.rstrip('\n').split('\t');man[(b.replace('_',''),int(i))]=(k,t)
-FLT='silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.1,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.15,areverse'
+FLT='silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.1,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.15,areverse,asetpts=N/SR/TB'
 def one(job):
     src,dst,b,i,k,t=job;os.makedirs(os.path.dirname(dst),exist_ok=True)
     r=subprocess.run(['ffmpeg','-v','error','-y','-i',src,'-af',FLT,'-ac','1','-ar','24000','-c:a','libmp3lame','-b:a','48k',dst]).returncode
