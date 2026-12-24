@@ -17,6 +17,30 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # 25 Dec 2026: the Hebrew recordings (some 85,000 small files) go up with lftp, 6 files at a time; the action below sends one at a time
+      # (0.4 s each, almost 10 hours). Their names are first taken out of the action's own list, or it would delete them on the server.
+      - name: Upload the Hebrew recordings, several at a time
+        env:
+          S: ${{ secrets.FTP_SERVER }}
+          U: ${{ secrets.FTP_USERNAME }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp >/dev/null
+          SET="set ftp:ssl-force true; set ftp:ssl-protect-data true; set net:timeout 30; set net:max-retries 5; set net:connection-limit 6; set cmd:fail-exit true"
+          V=yes; lftp --env-password -u "$U" -e "$SET; set ssl:verify-certificate yes; cls -1 audio/languages; bye" "$S" || V=no
+          echo "certificate checked: $V"   # no = as the action below does it ("loose")
+          SET="$SET; set ssl:verify-certificate $V"
+          lftp --env-password -u "$U" -e "$SET; get audio/.ftp-deploy-sync-state.json -o state.json; bye" "$S"
+          python3 - <<'P'
+          import json
+          d=json.load(open('state.json'));n=len(d['data'])
+          d['data']=[x for x in d['data'] if not (x['name']=='languages/he' or x['name'].startswith('languages/he/'))]
+          print('list:',n,'->',len(d['data']));open('changed','w').write(str(n-len(d['data'])))
+          json.dump(d,open('state_new.json','w'))
+          P
+          if [ "$(cat changed)" != "0" ]; then lftp --env-password -u "$U" -e "$SET; put state_new.json -o audio/.ftp-deploy-sync-state.json; bye" "$S"; fi
+          lftp --env-password -u "$U" -e "$SET; mirror -R --parallel=6 --ignore-time --no-perms audio/languages/he audio/languages/he; bye" "$S"
+          echo "files here: $(find audio/languages/he -name '*.mp3' | wc -l); on the server: $(lftp --env-password -u "$U" -e "$SET; find audio/languages/he; bye" "$S" | grep -c mp3)"
       - name: Upload audio/ over FTPS
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
@@ -30,3 +54,4 @@ jobs:
           exclude: |
             **/.git*
             **/.git*/**
+            languages/he/**
