@@ -24,3 +24,17 @@ The app code and the verse timings stay in the main repository `stephanetibi/stu
 
 GitHub repositories should stay well under a few GB. One language for the whole Bible at 64 kbps mono is
 about 2.3 GB, so later languages may get their own repository (studymaps-audio-fr ...).
+
+## Palestinian Arabic sentences of studymaps.org/languages (24 Dec 2026)
+
+    audio/languages/arp/<key>.mp3      key = first 12 hex digits of sha1(sentence, spaces made single)
+
+- All example sentences of the Palestinian Arabic dictionary and all Palestinian Arabic story lines (12,742 sentences).
+- NaturalReader commercial, Gemini voice Sulafat, speed 1.00x, with a speaking instruction (Speech Prompt, Custom):
+  "Speak in colloquial Palestinian Arabic as spoken in Jerusalem, with a natural Palestinian accent: qaf pronounced as
+  a glottal stop, no Standard Arabic case endings or nunation, relaxed and friendly everyday pace, clear for language learners."
+- tools/arp_batches.py <studymaps.org/languages/data> writes tts_text/languages/arp/ARP_Bnnn.txt (100 lines) and
+  manifest_ARP.tsv, skipping sentences already recorded; tools/process_arp.py ARPBnnn.zip... trims the silences and writes
+  mono 24 kHz 48 kbps files. The list of keys goes to studymaps.org tools/lang_db/arp_aud.txt (the build copies it to
+  languages/data/arp/aud.json); a sentence without a recording is read by the device's voice.
+- New or corrected sentences: run arp_batches.py again (only the new ones come out), record, process, update arp_aud.txt.
