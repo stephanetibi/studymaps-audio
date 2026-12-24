@@ -3,6 +3,7 @@ import os,shutil,hashlib,re
 K=lambda t:hashlib.sha1(' '.join(t.split()).encode()).hexdigest()[:12]
 n=m=0
 for l in open('tools/arp_alias.tsv',encoding='utf-8'):
+    if '\t' not in l:continue
     a,b=l.rstrip('\n').split('\t')[:2];ka,kb=K(a),K(b);s=f'audio/languages/arpv/{kb[0]}/{kb}.mp3';d=f'audio/languages/arpv/{ka[0]}/{ka}.mp3'
     if os.path.exists(s) and not os.path.exists(d):os.makedirs(os.path.dirname(d),exist_ok=True);shutil.copy(s,d);n+=1
     elif not os.path.exists(s):m+=1

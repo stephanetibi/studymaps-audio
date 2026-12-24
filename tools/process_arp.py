@@ -8,7 +8,8 @@ for line in open('tts_text/languages/arp/manifest_ARP.tsv', encoding='utf-8'):
 os.makedirs('audio/languages/arp', exist_ok=True)
 # Batches 376 to 868 (the verbs outside the key verbs) go to audio/languages/arpv/<first hex digit>/<key>.mp3: about 3,000 files a folder, as GitHub advises.
 def path(b, k):
-    if int(b[4:]) < 376 or int(b[4:]) >= 869: return f'audio/languages/arp/{k}.mp3'
+    if int(b[4:]) < 376 or 869 <= int(b[4:]) < 900:   # 900 and up: clips of 376-868 made again
+        return f'audio/languages/arp/{k}.mp3'
     os.makedirs(f'audio/languages/arpv/{k[0]}', exist_ok=True); return f'audio/languages/arpv/{k[0]}/{k}.mp3'
 def one(job):
     src, dst = job
