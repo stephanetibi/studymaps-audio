@@ -10,7 +10,7 @@ norm=lambda t:' '.join(str(t).replace('*','').replace('|','').split())
 key=lambda t:hashlib.sha1(t.encode('utf-8')).hexdigest()[:12]
 raw=lambda t:re.sub('[{}*]','',t)
 W=[w for f in sorted(glob.glob(LD+'he/ch*.json')) for w in J(f)]
-VT=[(f,t) for f in sorted(glob.glob(LD+'verbs/he/*.json')) if os.path.basename(f) not in('k.json','i.json') for t in J(f)]
+VT=[(f,t) for f in sorted(glob.glob(LD+'verbs/he/*.json')) if os.path.basename(f) not in('k.json','i.json','st.json') for t in J(f)]
 V=[v for _,t in VT for v in t['v']]
 MAS,FEM=set(),set()
 for v in V:
