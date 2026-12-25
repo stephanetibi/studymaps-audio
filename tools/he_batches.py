@@ -72,15 +72,13 @@ for v in V:
             if x!='-':add(raw(x),c if i in CO[q] else 'S' if i in FE[q] else 'E','form')
     for x in (v.get('o') or '').split('/'):
         if x.strip(' -'):add(raw(x),c,'form')
-json.dump(sorted(seen),open('tools/he_keys.json','w'))
-for f in glob.glob(O+'HE_[ES][0-9]*.txt'):os.remove(f)
+# 25 Dec 2026: the batches are recorded, so they are never numbered again. Only texts that no batch holds yet get new batches (from 950 on), added to the manifest.
+M=O+'manifest_HE.tsv';old=open(M,encoding='utf-8').read().splitlines();have={l.split('\t')[2] for l in old};top=max([949]+[int(l[4:7]) for l in old])
 man=[]
 for v in 'ES':
-    for b in range(0,len(R[v]),100):
-        nm=f'HE_{v}{b//100+1:03d}'
-        # what the voice gets: the Arabic comma of the site becomes an ordinary one
-        open(O+nm+'.txt','w',encoding='utf-8').write('\n'.join(t.replace('،',',') for _,t in R[v][b:b+100])+'\n')
-        man+=[f'{nm}\t{i+1}\t{k}\t{t}\n' for i,(k,t) in enumerate(R[v][b:b+100])]
-open(O+'manifest_HE.tsv','w',encoding='utf-8').write(''.join(man))
-for x,n in sorted(C.items()):print(x,n)
-print({v:(len(R[v]),(len(R[v])+99)//100,sum(len(t) for _,t in R[v])) for v in 'ES'})
+    N=[x for x in R[v] if x[0] not in have]
+    for b in range(0,len(N),100):
+        nm=f'HE_{v}{top+1+b//100}'
+        open(O+nm+'.txt','w',encoding='utf-8').write('\n'.join(t.replace('،',',') for _,t in N[b:b+100])+'\n')
+        man+=[f'{nm}\t{i+1}\t{k}\t{t}\n' for i,(k,t) in enumerate(N[b:b+100])];print(nm,len(N[b:b+100]))
+open(M,'a',encoding='utf-8').write(''.join(man));print('new texts:',len(man))
