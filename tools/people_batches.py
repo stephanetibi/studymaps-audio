@@ -7,7 +7,7 @@ S=json.load(open(sys.argv[1].rstrip('/')+'/stories.json',encoding='utf-8'));O='t
 key=lambda t:hashlib.sha1(' '.join(t.replace('*','').split()).encode()).hexdigest()[:12]
 QAF={'Nadia','Yusuf','Daniel'};JIM={'Yusuf','Daniel'}
 def voice(t,p):
-    t=re.sub('غ(?=ول|ُلّ|ْلال)','گ',t)
+    t=re.sub('غ(?=ول|ُل|ْلال)','گ',t)
     if p in JIM:t=t.replace('ج','ژ')
     if p in QAF:t=re.sub('(?<=[\u0621-\u064a\u0651])ْ?ق(?=[ُو])','ؤ',t);t=t.replace('قِ','إِ').replace('ق','أ')
     return t
