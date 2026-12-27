@@ -43,6 +43,10 @@ for sid,s in J(LD+'stories.json').items():
     v=max('ES',key=g.count) if g else turn(sid)
     for x in L:add(x,v,'story')
     for m in s.get('e') or []:add(m['he'],v,'story')   # its easy version, same voice
+# 1b. grammar units
+if os.path.exists(LD+'he/gr.json'):
+    for u in J(LD+'he/gr.json')['units']:
+        for x in [e['he'] for r in u['rules'] for e in r['e']]+[c['he'].replace('____',c['o'][0]) for c in u['choose']]+[o['he'] for o in u['order']]+[z for v in u['say'] for z in(v['q'],v['a'])]:sent(x,'grammar')
 # 2. sentences of the word cards
 Ex=J(LD+'examples.json')
 for w in W:
