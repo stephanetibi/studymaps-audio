@@ -43,7 +43,7 @@ for sid,s in J(LD+'stories.json').items():
     L=[m.get('he') for m in s['m'] if m.get('he')];g=[ani(norm(x)) for x in L];g=[x for x in g if x]
     v=max('ES',key=g.count) if g else turn(sid)
     for x in L:add(x,v,'story')
-    for m in s.get('e') or []:add(m['he'],v,'story')   # its easy version, same voice
+    for m in (s.get('e') or [])+(s.get('b') or []):add(m['he'],v,'story')   # its easier versions, same voice
 # 1b. grammar units
 if os.path.exists(LD+'he/gr.json'):
     for u in J(LD+'he/gr.json')['units']:
