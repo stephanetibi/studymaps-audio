@@ -4,6 +4,7 @@
 # A headword follows the gender of the noun (masculine: man, feminine: woman); verb headwords: man. A story: one voice.
 # Verb tables: feminine forms by the woman, masculine forms by the man, common forms by turns (one voice per verb).
 import json,glob,hashlib,sys,re,os,collections
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from he_say import say   # qamats katan: the voice gets כֹּל for כָּל
 LD=sys.argv[1].rstrip('/')+'/';O='tts_text/languages/he/'
 J=lambda f:json.load(open(f,encoding='utf-8'))
 norm=lambda t:' '.join(str(t).replace('*','').replace('|','').split())
@@ -78,12 +79,12 @@ for v in V:
     for x in (v.get('o') or '').split('/'):
         if x.strip(' -'):add(raw(x),c,'form')
 # 25 Dec 2026: the batches are recorded, so they are never numbered again. Only texts that no batch holds yet get new batches (from 950 on), added to the manifest.
-M=O+'manifest_HE.tsv';old=open(M,encoding='utf-8').read().splitlines();have={l.split('\t')[2] for l in old};top=max([949]+[int(l[4:7]) for l in old])
+M=O+'manifest_HE.tsv';old=open(M,encoding='utf-8').read().splitlines();have={l.split('\t')[2] for l in old};top=max([949]+[int(re.match(r'HE_[ES](\d+)',l)[1]) for l in old])
 man=[]
 for v in 'ES':
     N=[x for x in R[v] if x[0] not in have]
     for b in range(0,len(N),100):
         nm=f'HE_{v}{top+1+b//100}'
-        open(O+nm+'.txt','w',encoding='utf-8').write('\n'.join(t.replace('،',',') for _,t in N[b:b+100])+'\n')
+        open(O+nm+'.txt','w',encoding='utf-8').write('\n'.join(say(t.replace('،',',')) for _,t in N[b:b+100])+'\n')
         man+=[f'{nm}\t{i+1}\t{k}\t{t}\n' for i,(k,t) in enumerate(N[b:b+100])];print(nm,len(N[b:b+100]))
 open(M,'a',encoding='utf-8').write(''.join(man));print('new texts:',len(man))

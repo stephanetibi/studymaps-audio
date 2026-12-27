@@ -17,9 +17,9 @@ def one(job):
 R=[]
 for z in sys.argv[1:]:
     tmp=tempfile.mkdtemp();zipfile.ZipFile(z).extractall(tmp);jobs=[]
-    B=re.match(r'HE[ES]\d{3}',os.path.basename(z)).group(0)
+    B=re.match(r'HE[ES]\d{3,4}',os.path.basename(z)).group(0)
     for f in glob.glob(tmp+'/*.mp3'):
-        m=re.match(r'(HE[ES]\d{3})_(\d+)_',os.path.basename(f))
+        m=re.match(r'(HE[ES]\d{3,4})_(\d+)_',os.path.basename(f))
         if m and (m.group(1),int(m.group(2))) in man:
             k,t=man[(m.group(1),int(m.group(2)))];jobs.append((f,f'audio/languages/he/{k[:2]}/{k}.mp3',m.group(1),int(m.group(2)),k,t))
     with ThreadPoolExecutor(4) as ex:o=[x for x in ex.map(one,jobs) if x]
