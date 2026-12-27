@@ -69,6 +69,8 @@ for w in W:
     elif p.startswith('verb') and inf and inf!=t:t+=', '+inf
     v='E' if p.startswith('verb') else 'S' if str(w.get('gen') or '').startswith('f') else 'E' if str(w.get('gen') or '').startswith('m') else turn(t)
     add(t,v,'headword')
+# 4b. the gender said after a noun (GTXT of lang.js, 27 Dec 2026)
+for t in ('זָכָר','נְקֵבָה','זָכָר, רַבִּים','נְקֵבָה, רַבּוֹת','זָכָר אוֹ נְקֵבָה','נְקֵבָה אוֹ זָכָר','רַבִּים אוֹ רַבּוֹת','רַבּוֹת אוֹ רַבִּים'):add(t,'S','gender')
 # 5. verb tables; p: I, you m, you f, he, she, we, you mm, you ff, they; n: m, f, mm, ff; f: I, you m, you f, he, she, we, you pl, they; i: m, f, pl; o: infinitive
 FE={'p':{2,4,7},'n':{1,3},'f':{2,4},'i':{1}};CO={'p':{0,5,8},'n':set(),'f':{0,5,6,7},'i':{2}}
 for v in V:
