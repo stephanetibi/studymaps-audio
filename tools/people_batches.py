@@ -5,7 +5,7 @@ import json,hashlib,sys,re,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from he_say import say
 S=json.load(open(sys.argv[1].rstrip('/')+('' if sys.argv[1].endswith('.json') else '/stories.json'),encoding='utf-8'));O='tts_text/languages/people/';os.makedirs(O,exist_ok=True)
 key=lambda t:hashlib.sha1(' '.join(t.replace('*','').split()).encode()).hexdigest()[:12]
-QAF={'Nadia','Yusuf','Daniel'};JIM={'Yusuf','Daniel'}
+QAF={'Nadia','Yusuf','Daniel'};JIM={'Daniel'}
 def voice(t,p):
     t=re.sub('غ(?=ول|ُلِ?ّ|ُلّ|ْلال)','گ',t)
     if p in JIM:t=t.replace('ج','ژ')
