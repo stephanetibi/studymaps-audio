@@ -86,7 +86,7 @@ for v in V:
     for x in (v.get('o') or '').split('/'):
         if x.strip(' -'):add(raw(x),c,'form')
 # 25 Dec 2026: the batches are recorded, so they are never numbered again. Only texts that no batch holds yet get new batches (from 950 on), added to the manifest.
-M=O+'manifest_HE.tsv';old=open(M,encoding='utf-8').read().splitlines();have={l.split('\t')[2] for l in old};top=max([949]+[int(re.match(r'HE_[ES](\d+)',l)[1]) for l in old])
+M=O+'manifest_HE.tsv';old=open(M,encoding='utf-8').read().splitlines();have={l.split('\t')[2] for l in old};PT='tts_text/languages/people/people.tsv';have|={c for l in open(PT,encoding='utf-8') for c in l.rstrip('\n').split('\t') if re.fullmatch('[0-9a-f]{12}',c)}|{key(norm(c)) for l in open(PT,encoding='utf-8') for c in l.rstrip('\n').split('\t')};top=max([949]+[int(re.match(r'HE_[ES](\d+)',l)[1]) for l in old])
 man=[]
 for v in 'ES':
     N=[x for x in R[v] if x[0] not in have]

@@ -16,6 +16,7 @@ for f in 'I II III IV V VI VII VIII IX X'.split():
 key=lambda t:hashlib.sha1(t.encode('utf-8')).hexdigest()[:12]
 O='tts_text/languages/arp/';old=open(O+'manifest_ARP.tsv',encoding='utf-8').read()
 done=set(J(LD+'/arp/aud.json'))|{l.split('\t')[2] for l in old.splitlines()};al=open('tools/arp_alias.tsv',encoding='utf-8').read();done|={key(l.split('\t')[0]) for l in al.splitlines() if '\t' in l}
+if os.path.exists('tts_text/languages/people/people.tsv'):done|={c for l in open('tts_text/languages/people/people.tsv',encoding='utf-8') for c in l.rstrip('\n').split('\t') if re.fullmatch('[0-9a-f]{12}',c)}|{key(' '.join(c.split())) for l in open('tts_text/languages/people/people.tsv',encoding='utf-8') for c in l.rstrip('\n').split('\t')}   # said by the people themselves
 R=[];A=[]
 for t in T:
     t=' '.join(t.split());k=key(t)
