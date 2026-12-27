@@ -3,13 +3,16 @@
 # The voice reads a text of its own: hard g (gol, gulle) written with gaf; for the names in QAF hamza in place of qaf, for those in JIM also zhe in place of jim (they said g). The learner sees the ordinary text; the key is made from the ordinary text.
 import json,hashlib,sys,re,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from he_say import say
-S=json.load(open(sys.argv[1].rstrip('/')+'/stories.json',encoding='utf-8'));O='tts_text/languages/people/';os.makedirs(O,exist_ok=True)
+S=json.load(open(sys.argv[1].rstrip('/')+('' if sys.argv[1].endswith('.json') else '/stories.json'),encoding='utf-8'));O='tts_text/languages/people/';os.makedirs(O,exist_ok=True)
 key=lambda t:hashlib.sha1(' '.join(t.replace('*','').split()).encode()).hexdigest()[:12]
 QAF={'Nadia','Yusuf','Daniel'};JIM={'Yusuf','Daniel'}
 def voice(t,p):
     t=re.sub('غ(?=ول|ُل|ْلال)','گ',t)
     if p in JIM:t=t.replace('ج','ژ')
-    if p in QAF:t=re.sub('(?<=[\u0621-\u064a\u0651])ْ?ق(?=[ُو])','ؤ',t);t=t.replace('قِ','إِ').replace('ق','أ')
+    if p in QAF:
+        V='[\u064b-\u0652]*'
+        t=re.sub('(?<=ا)ق(?=[ِ])','ئ',t);t=re.sub('(?<=[اوي])ق','ء',t)                                   # waʾef, sāʾat, bitsūʾ, ṭarīʾ
+        t=re.sub('(?<=[\u0621-\u0652])ق(?=ِ)','ئ',t);t=re.sub('(?<=[\u0621-\u0652])ق(?=ُ|و)','ؤ',t);t=t.replace('قِ','إِ').replace('ق','أ')
     return t
 old=[l for l in open(O+'people.tsv',encoding='utf-8')] if os.path.exists(O+'people.tsv') else []
 new=[]
