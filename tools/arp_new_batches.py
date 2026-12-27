@@ -7,6 +7,8 @@ LD=sys.argv[1].rstrip('/');J=lambda f:json.load(open(f,encoding='utf-8'));T=[]
 src=open('tools/arp_batches.py',encoding='utf-8').read();a=src.index('T = []');b=src.index('seen, L = set()');exec(src[a:b])
 for st in J(LD+'/stories.json').values():T+=[m['arp'].replace('*','') for q in 'ebm' for m in st.get(q) or []]   # all versions of the stories
 if os.path.exists(LD+'/arp/talk.json'):T+=[x[q]['arp'] for x in J(LD+'/arp/talk.json')['x'] for q in('a','af','b','bf','bt','btf') if q in x]   # Talk page
+if os.path.exists(LD+'/arp/gr.json'):   # grammar units
+    for u in J(LD+'/arp/gr.json')['units']:T+=[e['arp'] for r in u['rules'] for e in r['e']]+[c['arp'].replace('____',c['o'][0]) for c in u['choose']]+[o['arp'] for o in u['order']]+[b['arp'] for b in u.get('box') or []]+[z for v in u['say'] for z in(v['q'],v['a'])]
 for f in sorted(glob.glob(LD+'/verbs/arp/vx/*.json')):
     for s in J(f).values():T+=[x[0].replace('*','') for x in s]
 for f in 'I II III IV V VI VII VIII IX X'.split():
