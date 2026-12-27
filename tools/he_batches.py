@@ -42,6 +42,7 @@ for sid,s in J(LD+'stories.json').items():
     L=[m.get('he') for m in s['m'] if m.get('he')];g=[ani(norm(x)) for x in L];g=[x for x in g if x]
     v=max('ES',key=g.count) if g else turn(sid)
     for x in L:add(x,v,'story')
+    for m in s.get('e') or []:add(m['he'],v,'story')   # its easy version, same voice
 # 2. sentences of the word cards
 Ex=J(LD+'examples.json')
 for w in W:
