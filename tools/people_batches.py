@@ -7,12 +7,12 @@ S=json.load(open(sys.argv[1].rstrip('/')+('' if sys.argv[1].endswith('.json') el
 key=lambda t:hashlib.sha1(' '.join(t.replace('*','').split()).encode()).hexdigest()[:12]
 QAF={'Nadia','Yusuf','Daniel'};JIM={'Yusuf','Daniel'}
 def voice(t,p):
-    t=re.sub('غ(?=ول|ُل|ْلال)','گ',t)
+    t=re.sub('غ(?=ول|ُلِ?ّ|ُلّ|ْلال)','گ',t)
     if p in JIM:t=t.replace('ج','ژ')
     if p in QAF:
         V='[\u064b-\u0652]*'
         t=re.sub('(?<=ا)ق(?=[ِ])','ئ',t);t=re.sub('(?<=[اوي])ق','ء',t)                                   # waʾef, sāʾat, bitsūʾ, ṭarīʾ
-        t=re.sub('(?<=[\u0621-\u0652])ق(?=ِ)','ئ',t);t=re.sub('(?<=[\u0621-\u0652])ق(?=ُ|و)','ؤ',t);t=t.replace('قِ','إِ').replace('ق','أ')
+        t=re.sub('(?<=[\u0621-\u0652])ق(?=ِ)','ئ',t);t=re.sub('(?<=[\u0621-\u0652])ق(?=ُ|و)','ؤ',t);t=t.replace('قِ','إِ').replace('ق','أ').replace('أا','آ').replace('أَا','آ')
     return t
 old=[l for l in open(O+'people.tsv',encoding='utf-8')] if os.path.exists(O+'people.tsv') else []
 new=[]
