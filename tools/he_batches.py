@@ -48,6 +48,11 @@ for sid,s in J(LD+'stories.json').items():
 if os.path.exists(LD+'he/gr.json'):
     for u in J(LD+'he/gr.json')['units']:
         for x in [e['he'] for r in u['rules'] for e in r['e']]+[c['he'].replace('____',c['o'][0]) for c in u['choose']]+[o['he'] for o in u['order']]+[z for v in u['say'] for z in(v['q'],v['a'])]:sent(x,'grammar')
+# 1c. Talk page: line A by the woman, answer by the man; af (to a woman) man, bf (by a woman) woman; a sentence with "I" follows its gender
+if os.path.exists(LD+'he/talk.json'):
+    for x in J(LD+'he/talk.json')['x']:
+        for q,v in zip(('a','af','b','bf','bt','btf'),'SEESES'):
+            if q in x:add(x[q]['he'],ani(norm(x[q]['he'])) or v,'talk')
 # 2. sentences of the word cards
 Ex=J(LD+'examples.json')
 for w in W:
