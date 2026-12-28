@@ -15,7 +15,11 @@ def word(m):
             C=re.findall('[\u05d0-\u05ea]['+P+']*',w);x=C[n]
             if '\u05b8' in x or '\u05c7' in x:C[n]=x.replace('\u05b8','').replace('\u05c7','')+'ו\u05b9';return ''.join(C)
     return w
+# 28 Dec 2026 (heard by Stéphane: "lemakhorat", "odam", "arneq"): a qamats before a hataf qamats is always o; two words the voice gets wrong
+HQ=re.compile('([\u05d0-\u05ea])([\u05bc\u05c1\u05c2]?)\u05b8([\u05bc]?)(?=[\u05d0-\u05ea]\u05b3)');FIX=[('אָדָם','אַדָם'),('אָדָֽם','אַדָם'),('אַרְנָק','אַרְנַק')]
 def say(t):
+    t=HQ.sub(lambda m:m[1]+m[2]+m[3]+'ו\u05b9',t)
+    for a,b in FIX:t=t.replace(a,b)
     t=KOL.sub(lambda m:m[1]+'כֹּל' if (m[2] or m[3]) else m[1]+'כֹל',t)
     return T.sub(word,t)
 if __name__=='__main__':
