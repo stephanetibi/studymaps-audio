@@ -18,11 +18,12 @@ h1{font-size:34px;line-height:1.08;margin:28px 0 8px;font-weight:600}p{max-width
 .he b{background:var(--mark);font-weight:400;padding:0 4px;border-radius:4px}
 .s{color:var(--soft);font-size:14px;margin:0 0 12px}.s b{color:var(--ink)}
 .r{display:flex;gap:8px;flex-wrap:wrap}.r .p{background:var(--deep);color:var(--on);border-color:var(--deep)}
-.r .a[aria-pressed=true]{background:var(--mark);border-color:var(--ink)}.q{margin-top:14px}.l{margin:16px 0 0}.l+.q{margin-top:6px}.e{margin-bottom:14px}.o{border-style:dashed}[hidden]{display:none!important}h2{font-size:24px;line-height:1.2;margin:32px 0 4px;font-weight:600}
+.r .a[aria-pressed=true]{background:var(--mark);border-color:var(--ink)}.q{margin-top:14px}.l{margin:16px 0 0}.l+.q{margin-top:6px}.e{margin-bottom:14px}.o{border-style:dashed}.v{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.v bdi{font:20px/1.5 "Noto Serif Hebrew",system-ui,serif}.v .s{margin:0}@media(max-width:560px){.v{grid-template-columns:minmax(0,1fr)}}[hidden]{display:none!important}h2{font-size:24px;line-height:1.2;margin:32px 0 4px;font-weight:600}
 </style></head><body>
 <div class="w"><h1>Hebrew listening check</h1>
 <p>Two listening programs hear a wrong vowel in each marked word. They make mistakes too, so your ear decides. Tap Word to hear it, then judge the voice, not the programs: is the word said wrong or said right? If one recording is right and another wrong, mark each with Said wrong or Said right beside it; the answer at the bottom then counts only for the ones you did not mark. The letter h is left out of the spelling. Your answers are saved as you go, and Claude can read them.</p></div>
 <div class="top"><div class="w"><span id="n">Loading…</span><span class="bar"><i id="b"></i></span><button id="o" aria-pressed="false">Only unanswered</button><span id="st" class="s" style="margin:0"></span></div></div>
+<div class="w" id="tr"></div>
 <div class="w" id="l"></div>
 <script>
 {
@@ -40,10 +41,18 @@ function build(){const card=x=>`<section class="c" id="c${esc(x.id)}"><p class="
  const b=D.filter(x=>x.big),m=D.filter(x=>!x.big);
  $('l').innerHTML='<h2>Clear differences ('+b.length+' words)</h2>'+b.map(card).join('')+'<h2>Small differences ('+m.length+' words)</h2><p>Here the vowel is weak or close to the right one. Many may be fine in fast speech. Leave these for another day if you like.</p>'+m.map(card).join('');
  D.forEach(x=>{$('c'+x.id).onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.className==='more'){b.parentNode.querySelectorAll('.e').forEach(z=>z.hidden=false);b.remove();return}if(b.dataset.p)play(x.x[+b.dataset.n],b.dataset.p<3,b.dataset.p==='2');else{const i=b.dataset.r||x.id;A[i]=A[i]===b.dataset.a?'':b.dataset.a;paint();save(i)}}});paint()}
+let T=[];const Q={o:'Now',h:'Other vowel signs',p:'No vowel signs',l:'Latin letters'};
+function tpaint(){$('tr').querySelectorAll('.a').forEach(b=>b.setAttribute('aria-pressed',A[b.dataset.r]===b.dataset.a))}
+async function trial(){try{T=await(await fetch('trial.json')).json()}catch(e){return}
+ $('tr').innerHTML='<h2>Trial of corrections (12 sentences)</h2><p>Each sentence is recorded again in three ways. Listen, then mark every version: Said right or Said wrong. The words you already marked are further down, unchanged.</p>'+T.map((x,n)=>`<section class="c"><p class="s">Should be <b>${esc(x.e)}</b>${x.m?' · the new versions use the man’s voice':''}</p><p class="he" lang="he">${esc(x.t[0])}<b>${esc(x.t[1])}</b>${esc(x.t[2])}</p>${[{q:'o',z:x.t[1],s:x.o},...x.v].map((v,i)=>`<div class="v"><div><span class="s">${Q[v.q]}</span> <bdi>${esc(v.z)}</bdi></div><div class="r"><button class="p" data-n="${n}" data-i="${i}">Play</button>${v.q==='o'?'':['r','w'].map(a=>`<button class="a" data-r="try_${x.k}_${v.q}" data-a="${a}" aria-pressed="false">${N[a]}</button>`).join('')}</div></div>`).join('')}</section>`).join('')+'<h2>All doubtful words</h2>';
+ $('tr').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.i){const x=T[b.dataset.n],i=+b.dataset.i;clearInterval(stop);au.pause();au.onloadedmetadata=null;au.src='data:audio/mpeg;base64,'+(i?x.v[i-1].s:x.o);au.playbackRate=1;au.play().catch(()=>{});return}
+  const id=b.dataset.r,[,k,q]=id.split('_');A[id]=A[id]===b.dataset.a?'':b.dataset.a;tpaint();try{localStorage.setItem(LS,JSON.stringify(A))}catch(e){}
+  if(!db){$('st').textContent='Saved in this browser only';return}try{await db.doc('answers/'+id).set({a:A[id],trial:q,k});$('st').textContent='Saved'}catch(e){$('st').textContent='Not saved online; kept in this browser'}};tpaint()}
+const trd=trial();
 $('o').onclick=()=>{only=!only;$('o').setAttribute('aria-pressed',only);paint()};
 const got=fetch('audio.json').then(r=>r.json()).then(m=>{M=m;$('st').textContent=''}).catch(()=>{$('st').textContent='The sound could not be loaded. Reload the page.'});$('st').textContent='Loading the sound…';
 fetch('items.json').then(r=>r.json()).then(async d=>{D=d;build();
  try{db=await window.claude?.use?.('db')}catch(e){}
- if(!db)return;try{const s=await db.collection('answers').limit(1000).get();const loc={...A};for(const x of s.docs)A[x.id]=x.data().a||'';for(const k in loc)if(loc[k]&&!A[k]){A[k]=loc[k];save(k)}paint()}catch(e){}}).catch(()=>{$('n').textContent='The list could not be loaded. Reload the page.'});
+ if(!db)return;try{const s=await db.collection('answers').limit(1000).get();const loc={...A};for(const x of s.docs)A[x.id]=x.data().a||'';for(const k in loc)if(loc[k]&&!A[k]){A[k]=loc[k];if(!k.startsWith('try_'))save(k)}paint();await trd;tpaint()}catch(e){}}).catch(()=>{$('n').textContent='The list could not be loaded. Reload the page.'});
 }
 </script></body></html>
