@@ -12,5 +12,6 @@ for x in json.load(open(f'/root/{nm}.json')):
     x['c']=[cost(t,w,H) for w in x['w']]
     # the whole sentence: worst single word
     W,_=judge(t,H[0]);x['all']=sorted([(cost(t,w,H)[0],w) for w in set(W)],reverse=True)[:3]
+    x['v']=vflag(t,H)
     F.write(json.dumps(x,ensure_ascii=False)+'\n');F.flush()
 print('done')
