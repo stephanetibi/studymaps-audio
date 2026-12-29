@@ -21,11 +21,12 @@ for w in W:
     if str(w.get('pos','')).startswith('adj'):
         MAS.add(w['w']);b=w['w'];FEM.add((b[:-1] if b.endswith('ה') else b)+'ָה')
 bare=lambda t:re.sub(r'[.,!?;:"״“”„()\u2026]','',t)
-def ani(t):
-    T=[bare(x) for x in t.split()]
+def ani(t):   # 29 Dec 2026: also after "I was / would" (hayiti); stops at another person
+    T=[bare(x) for x in t.split()];nk=lambda x:re.sub('[\u0591-\u05c7]','',x)
     for i,x in enumerate(T):
-        if re.sub('[\u0591-\u05c7]','',x) in('אני','ואני','שאני','כשאני','אם־אני'):
+        if nk(x) in('אני','ואני','שאני','כשאני','אם־אני','הייתי','והייתי','כשהייתי'):
             for y in T[i+1:i+5]:
+                if nk(y) in('את','של','הוא','היא','הם','הן','שהוא','שהיא','אתה'):break
                 if y in FEM and y not in MAS:return 'S'
                 if y in MAS and y not in FEM:return 'E'
     return None
