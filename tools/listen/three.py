@@ -4,7 +4,7 @@ sys.path.insert(0,'/home/claude/studymaps-audio/tools/listen');sys.path.insert(0
 import variants as X;from he_say import say
 N=X.N;nm,n0,J=sys.argv[1],int(sys.argv[2]),json.load(open(sys.argv[3]));B={'E':[],'S':[]};out=[]
 for j in J:
-    t=N(j['t']).replace('\u05bd','')
+    j['w']=list(dict.fromkeys(j['w']));t=N(j['t']).replace('\u05bd','')
     if any(w not in t for w in j['w']):t=N(say(t))
     if any(w not in t for w in j['w']):print('skip',j['w'],t);continue
     W=[]
