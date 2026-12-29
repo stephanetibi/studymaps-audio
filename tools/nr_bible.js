@@ -3,6 +3,8 @@
 // Voices chosen by Stephane: EN Christopher (no prompt), FR Alnilam, AR Charon.
 // 29 Dec 2026: an earlier prompt with 'voix posee' made about 1 verse in 20 drag at half speed; this one keeps an even pace (tested on 22 verses)
 PROMPT.bFR='Lis ce texte de la Bible en français de France, comme un livre audio : lecture fluide et vivante, au rythme naturel de la parole, régulier du début à la fin, sans traîner et sans longues pauses.';
+// for verses that drag with bFR (the same text and prompt always give the same recording): BV.FR[2]='bFR2'
+PROMPT.bFR2='Lis en français de France, d’une voix naturelle et chaleureuse, au rythme d’une conversation.';
 PROMPT.bAR='Read this Bible text in formal Standard Arabic, as a narrator: calm, clear and warm, natural pace, not theatrical. Pronounce every written vowel and case ending exactly as marked.';
 window.BV={EN:['Christopher',null,null,''],FR:['Alnilam','French (France)','bFR','(fr-FR)'],AR:['Charon','Arabic','bAR','(ar-XA)']};
 window.getT=async n=>{const r=await fetch('https://raw.githubusercontent.com/stephanetibi/studymaps-audio/main/tts_text/bible/'+n+'.txt',{cache:'no-store'});if(!r.ok)throw Error('text '+r.status);return (await r.text()).trim()};
