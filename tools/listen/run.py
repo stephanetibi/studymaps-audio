@@ -1,6 +1,6 @@
 # listening check: every text -> sounds heard, with the probability of each vowel class; resumable
 import sys,os,json,subprocess,hashlib,re,numpy as np,onnxruntime as o
-P,NP=int(sys.argv[1]),int(sys.argv[2]);LD='/home/claude/studymaps.org/languages/data/';AU='/home/claude/studymaps-audio/audio/languages/he/'
+P,NP=int(sys.argv[1]),int(sys.argv[2]);LD='/home/claude/studymaps.org/languages/data/';AU='/home/claude/heaud/'
 J=lambda f:json.load(open(LD+f,encoding='utf-8'))
 norm=lambda t:' '.join(str(t).replace('*','').replace('|','').split());key=lambda t:hashlib.sha1(t.encode()).hexdigest()[:12]
 T=[]
@@ -20,8 +20,9 @@ if P<0:print(len(D),sum(os.path.exists(f'{AU}{k[:2]}/{k}.mp3') for k in D));json
 so=o.SessionOptions();so.intra_op_num_threads=1
 s=o.InferenceSession('/home/claude/ipa/m.onnx',so);V={v:k for k,v in json.load(open('/home/claude/ipa/vocab.json')).items()}
 CL={'a':'a ɑ æ ʌ aː ɑː ɐ a.','e':'e ɛ ə eː ɛː ɜ ᵻ','i':'i ɪ iː','o':'o ɔ oː ɔː ɒ','u':'u ʊ uː'};IX={c:[i for i,t in V.items() if t in x.split()] for c,x in CL.items()}
-out=f'/home/claude/ipa/heard_{P}.jsonl';done={json.loads(l)['k'] for l in open(out)} if os.path.exists(out) else set();F=open(out,'a')
-for n,(k,(t,w)) in enumerate(D.items()):
+out=f'/home/claude/ipa/heard_{P}.jsonl';done={json.loads(l)['k'] for g in(0,1) if os.path.exists(f'/home/claude/ipa/heard_{g}.jsonl') for l in open(f'/home/claude/ipa/heard_{g}.jsonl')};F=open(out,'a')
+LIM=int(sys.argv[3]) if len(sys.argv)>3 else 10**9
+for n,k in enumerate(json.load(open('/home/claude/ipa/order.json'))[:LIM]):
     f=f'{AU}{k[:2]}/{k}.mp3'
     if n%NP!=P or k in done or not os.path.exists(f):continue
     x=np.frombuffer(subprocess.run(['ffmpeg','-v','quiet','-i',f,'-f','f32le','-ac','1','-ar','16000','-'],capture_output=True).stdout,np.float32)

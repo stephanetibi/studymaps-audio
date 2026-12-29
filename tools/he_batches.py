@@ -46,6 +46,11 @@ for sid,s in J(LD+'stories.json').items():
     for x in L:add(x,v,'story')
     for m in (s.get('e') or [])+(s.get('b') or []):add(m['he'],v,'story')   # its easier versions, same voice
 # 1b. grammar units
+for b in sorted(glob.glob(LD+'books/*.json')):   # the library (29 Dec 2026)
+    if not b.endswith('/i.json'):
+        for c in J(b)['ch']:
+            for L in c['l'].values():
+                for m in L:add(m['he'],'S' if b.endswith('aesop.json') else 'E','sentence')   # one voice tells a book
 if os.path.exists(LD+'he/gr.json'):
     for u in J(LD+'he/gr.json')['units']:
         for x in [e['he'] for r in u['rules'] for e in r['e']]+[c['he'].replace('____',c['o'][0]) for c in u['choose']]+[o['he'] for o in u['order']]+[b['he'] for b in u.get('box') or []]+[z for v in u['say'] for z in(v['q'],v['a'])]:sent(x,'grammar')
