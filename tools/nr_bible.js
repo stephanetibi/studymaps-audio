@@ -1,7 +1,8 @@
 // 29 Dec 2026: Bible verses with NaturalReader (after nr_helpers.js). Texts: tts_text/bible/<name>.txt, made by the Mac's 00_StudyMap_Toolkit/audio/verse_audio.py batches.
 //   eval(nr_helpers.js); eval(nr_bible.js); bible(['GenEN1229',2],['GenFR1229',19])   bstat()
 // Voices chosen by Stephane: EN Christopher (no prompt), FR Alnilam, AR Charon.
-PROMPT.bFR='Lis ce texte de la Bible en français de France, comme un narrateur : voix posée, claire et chaleureuse, rythme naturel, sans théâtralité. Fais une courte pause aux deux-points.';
+// 29 Dec 2026: an earlier prompt with 'voix posee' made about 1 verse in 20 drag at half speed; this one keeps an even pace (tested on 22 verses)
+PROMPT.bFR='Lis ce texte de la Bible en français de France, comme un livre audio : lecture fluide et vivante, au rythme naturel de la parole, régulier du début à la fin, sans traîner et sans longues pauses.';
 PROMPT.bAR='Read this Bible text in formal Standard Arabic, as a narrator: calm, clear and warm, natural pace, not theatrical. Pronounce every written vowel and case ending exactly as marked.';
 window.BV={EN:['Christopher',null,null,''],FR:['Alnilam','French (France)','bFR','(fr-FR)'],AR:['Charon','Arabic','bAR','(ar-XA)']};
 window.getT=async n=>{const r=await fetch('https://raw.githubusercontent.com/stephanetibi/studymaps-audio/main/tts_text/bible/'+n+'.txt',{cache:'no-store'});if(!r.ok)throw Error('text '+r.status);return (await r.text()).trim()};
