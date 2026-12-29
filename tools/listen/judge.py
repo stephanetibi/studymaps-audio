@@ -18,7 +18,7 @@ def g2p(w):
             pv=[VW[x] for x in L[i-1][1] if x in VW]
             if pv and pv[-1] in 'ie':
                 continue
-            if pv and pv[-1]=='a' and i+1<n and L[i+1][0]=='ו' :continue
+            if pv and pv[-1]=='a' and i+2==n and L[i+1]==('ו',''):continue
         if c=='ה' and last and not dg and not v:continue
         if c=='א' and not v:continue
         p={'ב':'b','כ':'k','פ':'p','ך':'k'}.get(c,P[c]) if dg and c in 'בכפך' else P[c]
