@@ -47,7 +47,7 @@ for sid,s in J(LD+'stories.json').items():
     for m in (s.get('e') or [])+(s.get('b') or []):add(m['he'],v,'story')   # its easier versions, same voice
 # 1b. grammar units
 for b in sorted(glob.glob(LD+'books/*.json')):   # the library (29 Dec 2026)
-    if not b.endswith('/i.json'):
+    if not b.endswith(('/i.json','/tom.json','/tom2.json')):   # Tom: tools/tom_batches.py
         for c in J(b)['ch']:
             for L in c['l'].values():
                 for m in L:add(m['he'],'S' if b.endswith(('aesop.json','clara.json','clara2.json')) else 'E','sentence')   # one voice tells a book
