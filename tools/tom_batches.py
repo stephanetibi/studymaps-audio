@@ -8,7 +8,7 @@ O='tts_text/languages/people/';LD=sys.argv[1].rstrip('/');X='\u2063';key=lambda 
 old=open(O+'people.tsv',encoding='utf-8').read();have={l.split('\t')[3] for l in old.splitlines()};new=[]
 for c,l in(('h','he'),('a','arp')):
     T=[]
-    for f in sorted(glob.glob(LD+'/books/tom*.json')):
+    for f in sorted(glob.glob(LD+'/books/tom*.json')+glob.glob(LD+'/books/diary.json')):
         for ch in json.load(open(f,encoding='utf-8'))['ch']:
             for L in ch['l'].values():
                 for m in L:

@@ -50,7 +50,7 @@ for b in sorted(glob.glob(LD+'books/*.json')):   # the library (29 Dec 2026)
     if not b.endswith(('/i.json','/tom.json','/tom2.json')):   # Tom: tools/tom_batches.py
         for c in J(b)['ch']:
             for L in c['l'].values():
-                for m in L:add(m['he'],'S' if b.endswith(('aesop.json','clara.json','clara2.json')) else 'E','sentence')   # one voice tells a book
+                for m in L:m['he'] and add(m['he'],'S' if b.endswith(('aesop.json','clara.json','clara2.json','diary.json')) else 'E','sentence')   # one voice tells a book
 if os.path.exists(LD+'he/gr.json'):
     for u in J(LD+'he/gr.json')['units']:
         for x in [e['he'] for r in u['rules'] for e in r['e']]+[c['he'].replace('____',c['o'][0]) for c in u['choose']]+[o['he'] for o in u['order']]+[b['he'] for b in u.get('box') or []]+[z for v in u['say'] for z in(v['q'],v['a'])]:sent(x,'grammar')
