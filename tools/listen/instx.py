@@ -8,8 +8,8 @@ for k,v in G.items():
     if not v:left.append(k);continue
     v.sort(key=lambda x:(bool(x['v']) and x['m']<=1.6,x['m']));b=v[0]
     if b['m']>1.6:
-        t=N(b['t']);H=hear(f'/home/claude/heaud/{k[:2]}/{k}.mp3');o=max(cost(t,w,H)[0] for w in b['w'])
+        t=N(b['t']);H=hear(A+k[:2]+'/'+k+'.mp3');o=max(cost(t,w,H)[0] for w in b['w'])
         if o-b['m']<.6:left.append(k);continue
     d=A+k[:2]+'/'+k+'.mp3';os.makedirs(os.path.dirname(d),exist_ok=True);shutil.copy(f"/home/claude/try/b/{k}_{b['q']}.mp3",d)
-    R+=f"{k}\t{b['f'][2]}\t{say(b['u'])}\t{b['t']}\n"
+    R+=f"{k}\t{'T' if b['f'].startswith('Tom') else b['f'][2]}\t{say(b['u'])}\t{b['t']}\n"
 open('/home/claude/studymaps-audio/tools/he_fixed.tsv','a',encoding='utf-8').write(R);open('/root/left.txt','a').write('\n'.join(left)+'\n');print('installed',R.count('\n'),'left as they were',len(left))
