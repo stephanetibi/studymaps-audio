@@ -40,6 +40,14 @@ jobs:
           P
           if [ "$(cat changed)" != "0" ]; then lftp --env-password -u "$U" -e "$SET; put state_new.json -o audio/.ftp-deploy-sync-state.json; bye" "$S"; fi
           lftp --env-password -u "$U" -e "$SET; mirror -R --parallel=6 --ignore-time --no-perms audio/languages/he audio/languages/he; bye" "$S"
+          # 30 Dec 2026: mirror compares only sizes, so a corrected recording of exactly the same length was never sent. Files changed by this push
+          # (and those named in tools/he_resend.txt) are therefore sent again.
+          B="${{ github.event.before }}"; : > again
+          if [ -n "$B" ] && git fetch -q --depth=1 origin "$B"; then git diff --name-only --diff-filter=M "$B" HEAD -- audio/languages/he >> again; fi
+          [ -f tools/he_resend.txt ] && cat tools/he_resend.txt >> again
+          sort -u again | grep '^audio/languages/he/.*mp3$' | while read -r f; do [ -f "$f" ] && echo "put $f -o $f"; done > puts || true
+          echo "sent again: $(wc -l < puts)"
+          if [ -s puts ]; then split -n l/4 puts puts_; for p in puts_*; do { echo "$SET; open --env-password -u $U $S"; cat "$p"; echo bye; } > "s_$p"; done; ls s_puts_* | xargs -P 4 -I{} lftp -f {}; fi
           echo "files here: $(find audio/languages/he -name '*.mp3' | wc -l); on the server: $(lftp --env-password -u "$U" -e "$SET; find audio/languages/he; bye" "$S" | grep -c mp3)"
       - name: Upload audio/ over FTPS
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
