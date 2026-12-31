@@ -71,6 +71,9 @@ for w in W:
 for f in sorted(glob.glob(LD+'verbs/he/vx/*.json')):
     for L in J(f).values():
         for x in L:sent(x[0],'verb sentence')
+# 3b. descriptions of words (31 Dec 2026)
+if os.path.exists(LD+'he/desc.json'):
+    for x in J(LD+'he/desc.json').values():sent(x['t'],'description')
 # 4. headwords: exactly what sayForms() of lang.js says
 first=lambda x:re.split('[،,/]',str(x or ''))[0].strip()
 nop=lambda s:re.sub(r'\s*\([^)]*\)?','',str(s or '')).strip() or str(s or '')   # without a note in brackets

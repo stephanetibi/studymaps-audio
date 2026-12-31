@@ -11,6 +11,7 @@ if os.path.exists(LD+'/arp/gr.json'):   # grammar units
     for u in J(LD+'/arp/gr.json')['units']:T+=[e['arp'] for r in u['rules'] for e in r['e']]+[c['arp'].replace('____',c['o'][0]) for c in u['choose']]+[o['arp'] for o in u['order']]+[b['arp'] for b in u.get('box') or []]+[z for v in u['say'] for z in(v['q'],v['a'])]
 for b in glob.glob(LD+'/books/*.json'):   # the library (29 Dec 2026)
     if not b.endswith(('/i.json','/tom.json','/tom2.json')):T+=[m['arp'] for c in J(b)['ch'] for L in c['l'].values() for m in L if m['arp']]
+if os.path.exists(LD+'/arp/desc.json'):T+=[x['t'] for x in J(LD+'/arp/desc.json').values()]   # descriptions of words (31 Dec 2026)
 for f in sorted(glob.glob(LD+'/verbs/arp/vx/*.json')):
     for s in J(f).values():T+=[x[0].replace('*','') for x in s]
 for f in 'I II III IV V VI VII VIII IX X'.split():
