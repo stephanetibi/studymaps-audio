@@ -31,6 +31,7 @@ jobs:
           which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
           sudo mkdir -p /home/claude && sudo chown $USER /home/claude; ln -s ~/models /home/claude/ipa; ln -s $GITHUB_WORKSPACE /home/claude/studymaps-audio; cp tools/listen/score.py tools/listen/judge.py /home/claude/ipa/; echo '{}' > /home/claude/ipa/texts.json
       - name: Listen
+        env: { LG: '${{ inputs.lang }}' }
         run: |
           N=${{ inputs.n }}; C=$(nproc); for i in $(seq 0 $((C-1))); do python3 tools/listen/pass.py $((${{ matrix.p }}*C+i)) $((N*C)) tools/listen/lists/${{ inputs.list }}.json out_${{ matrix.p }}_$i.jsonl & done; wait; wc -l out_*.jsonl
       - uses: actions/upload-artifact@v4

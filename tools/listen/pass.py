@@ -24,6 +24,10 @@ if __name__=='__main__':
     for n,x in enumerate(L):
         k,t=x[:2];f=x[2] if len(x)>2 else where(k)
         if n%NP!=P or k in done or not os.path.exists(f):continue
+        if os.environ.get('LG')=='arp':   # the trial: both programs always, the sounds are kept (judge_ar.py compares them with the transliteration)
+            try:z=wav(f);r={'k':k,'h':[one(z),two(z)]}
+            except Exception as e:r={'k':k,'e':str(e)[:80]}
+            F.write(json.dumps(r,ensure_ascii=False)+'\n');F.flush();continue
         t=S.N(t).replace('\u05bd','');r={'k':k,'t':t,'p':1,'v':[],'c':[]}
         try:
             x=wav(f);a=one(x);w=sum(1 for z in t if '\u05d0'<=z<='\u05ea');d=len(a)>2.6*w+6
