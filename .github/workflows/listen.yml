@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       list: { description: 'list in tools/listen/lists, without .json', required: true }
-      lang: { description: 'he or arp', default: 'he' }
+      lang: { description: 'he, arp or try (attempts in the branch try)', default: 'he' }
       parts: { description: 'machines, as a list', default: '[0,1,2,3,4,5,6,7,8,9]' }
       n: { description: 'number of machines', default: '10' }
 permissions: { contents: read }
@@ -16,7 +16,10 @@ jobs:
     strategy: { fail-fast: false, matrix: { p: '${{ fromJSON(inputs.parts) }}' } }
     steps:
       - uses: actions/checkout@v4
-        with: { sparse-checkout: "tools\naudio/languages/${{ inputs.lang }}\n${{ inputs.lang == 'arp' && 'audio/languages/arpv' || 'tools' }}", sparse-checkout-cone-mode: true }
+        with: { sparse-checkout: "tools\naudio/languages/${{ inputs.lang }}\n${{ inputs.lang == 'arp' && 'audio/languages/arpv' || 'tools' }}\n${{ inputs.lang == 'try' && 'audio/languages/he' || 'tools' }}", sparse-checkout-cone-mode: true }
+      - if: inputs.lang == 'try'
+        uses: actions/checkout@v4
+        with: { ref: try, path: try }
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - uses: actions/cache@v4
@@ -33,7 +36,7 @@ jobs:
       - name: Listen
         env: { LG: '${{ inputs.lang }}' }
         run: |
-          N=${{ inputs.n }}; C=$(nproc); for i in $(seq 0 $((C-1))); do python3 tools/listen/pass.py $((${{ matrix.p }}*C+i)) $((N*C)) tools/listen/lists/${{ inputs.list }}.json out_${{ matrix.p }}_$i.jsonl & done; wait; wc -l out_*.jsonl
+          N=${{ inputs.n }}; C=$(nproc); for i in $(seq 0 $((C-1))); do if [ '${{ inputs.lang }}' = try ]; then python3 tools/listen/tryscore.py $((${{ matrix.p }}*C+i)) $((N*C)) out_${{ matrix.p }}_$i.jsonl & else python3 tools/listen/pass.py $((${{ matrix.p }}*C+i)) $((N*C)) tools/listen/lists/${{ inputs.list }}.json out_${{ matrix.p }}_$i.jsonl & fi done; wait; wc -l out_*.jsonl
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'out_${{ matrix.p }}', path: 'out_*.jsonl', retention-days: 7 }
