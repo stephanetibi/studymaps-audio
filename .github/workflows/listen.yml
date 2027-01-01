@@ -1,0 +1,38 @@
+# Listening check of the recordings (2 Jan 2027): two free speech programs write down the sounds they hear, pass.py compares them with our text.
+# By hand only: list = a file in tools/listen/lists, parts = number of machines. Changes nothing in the repository; each machine leaves its results as an artifact (7 days).
+name: Listening check
+on:
+  workflow_dispatch:
+    inputs:
+      list: { description: 'list in tools/listen/lists, without .json', required: true }
+      lang: { description: 'he or arp', default: 'he' }
+      parts: { description: 'machines, as a list', default: '[0,1,2,3,4,5,6,7,8,9]' }
+      n: { description: 'number of machines', default: '10' }
+permissions: { contents: read }
+jobs:
+  hear:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy: { fail-fast: false, matrix: { p: '${{ fromJSON(inputs.parts) }}' } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "tools\naudio/languages/${{ inputs.lang }}\n${{ inputs.lang == 'arp' && 'audio/languages/arpv' || 'tools' }}", sparse-checkout-cone-mode: true }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/cache@v4
+        id: m
+        with: { path: ~/models, key: espeak-models-1 }
+      - if: steps.m.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/models/x; cd ~/models; A=https://huggingface.co/onnx-community/wav2vec2-lv-60-espeak-cv-ft-ONNX/resolve/main/onnx/model_quantized.onnx; B=https://huggingface.co/facebook/wav2vec2-xlsr-53-espeak-cv-ft/resolve/main
+          curl -fsSL --retry 5 -o m.onnx $A; for f in config.json preprocessor_config.json pytorch_model.bin vocab.json; do curl -fsSL --retry 5 -o x/$f $B/$f; done; cp x/vocab.json .
+      - run: |
+          pip install -q onnxruntime transformers numpy && pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          sudo mkdir -p /home/claude && sudo chown $USER /home/claude; ln -s ~/models /home/claude/ipa; ln -s $GITHUB_WORKSPACE /home/claude/studymaps-audio; cp tools/listen/score.py tools/listen/judge.py /home/claude/ipa/; echo '{}' > /home/claude/ipa/texts.json
+      - name: Listen
+        run: |
+          N=${{ inputs.n }}; C=$(nproc); for i in $(seq 0 $((C-1))); do python3 tools/listen/pass.py $((${{ matrix.p }}*C+i)) $((N*C)) tools/listen/lists/${{ inputs.list }}.json out_${{ matrix.p }}_$i.jsonl & done; wait; wc -l out_*.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'out_${{ matrix.p }}', path: 'out_*.jsonl', retention-days: 7 }
