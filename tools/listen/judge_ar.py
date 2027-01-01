@@ -64,7 +64,7 @@ def flags(t,Hs):
         W,Z,c=judge(t,h);s={}
         for i,a in Z.items():
             n=-1;lw=[VW[q] for q in W[i].lower() if q in VW] ;lg=[q in LONG for q in W[i].lower() if q in VW];v=-1;E=[e for e,_ in a if e]
-            for e,x in a:
+            for m,(e,x) in enumerate(a):
                 if not e:continue
                 n+=1;y=x[0] if x else None
                 if e in V:v+=1
@@ -74,6 +74,7 @@ def flags(t,Hs):
                     k={'a':'ae','e':'ie','i':'ie','o':'ou','u':'ou'}
                     if y is None:
                         if v<len(lg) and lg[v]:s[W[i],n]=e+'>-'
+                    elif y in('j_','w') and v<len(lg) and lg[v] and any(not q[0] and q[1] and q[1][0] in V for q in a[max(0,m-1):m+2]):s[W[i],n]=e+'>'+y[0]+'a'
                     elif y in V and y not in k[e] and not(e=='a' and y=='o') and sum(x[1]['aeiou'.index(q)+2] for q in k[e])<=.15:s[W[i],n]=e+'>'+('u' if y in 'ou' else 'i' if y in 'ei' else 'a')
                 elif e!='~' and y is None:
                     if 0<n<len(E)-1 and e not in('h','H','w','j_','l','r','n'):s[W[i],n]=e+'>-'
