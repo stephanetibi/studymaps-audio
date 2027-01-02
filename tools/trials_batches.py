@@ -4,8 +4,8 @@ sys.path.insert(0,'tools');from he_say import say
 D=sys.argv[1].rstrip('/')+'/x/';nE,nS,nA=sys.argv[2:5];key=lambda t:hashlib.sha1(' '.join(t.split()).encode()).hexdigest()[:12]
 G=set(subprocess.run(['git','ls-files','audio/languages'],capture_output=True,text=True).stdout.split('\n'));HK={os.path.basename(x)[:-4] for x in G if '/he/' in x};AK={os.path.basename(x)[:-4] for x in G if '/arp' in x}
 R={'E':[],'S':[],'arp':[],'ar':[]};seen=set();n=0
-KEEP=re.compile('^(هُوَ|هِيَ|أَنْتَ|أَنْتِ|مَعَ|عِنْدَ|بَيْنَ|تَحْتَ|خَلْفَ|قُرْبَ|فَوْقَ|لَيْسَ|هَذِهِ|هَؤُلَاءِ|إِنَّ|أَنَّ|أَيِّ|هَلِ|مِنَ|ذَلِكَ|فَجْأَةً|ثُمَّ)$')
-bare=lambda s:re.sub('[\u0621-\u0652\u0670\u0671]+',lambda m:m[0] if KEEP.match(m[0]) or re.search('ك\u0651?[\u064e\u0650]$',m[0]) and len(m[0])>4 else re.sub('[\u064b-\u0650]$','',m[0]),s)
+KEEP=re.compile('^(?:وَ|فَ)?(هُوَ|هِيَ|أَنْتَ|أَنْتِ|مَعَ|عِنْدَ|بَيْنَ|تَحْتَ|خَلْفَ|قُرْبَ|فَوْقَ|لَيْسَ|هَذِهِ|هَؤُلَاءِ|إِنَّ|أَنَّ|أَيِّ|هَلِ|مِنَ|ذَلِكَ|فَجْأَةً|ثُمَّ)$')
+bare=lambda s:re.sub('[\u0621-\u0652\u0670\u0671]+',lambda m:m[0] if KEEP.match(m[0]) or re.search('ك\u0651?[\u064e\u0650]$',m[0]) and len(m[0])>3 else re.sub('[\u064b-\u0650]$','',m[0]),s)
 FEM=re.compile('חֲדָשָׁה|רְעֵבָה|אוֹהֶבֶת|רוֹצָה|מְחַפֶּשֶׂת|מַסְכִּימָה|נִשְׁאֶרֶת|אוֹכֶלֶת');MAS=re.compile('רוֹצֶה|אֲנִי גָּר|אֲנִי לֹא אוֹכֵל|אֲנִי עוֹבֵד|שׁוֹתֶה|חָדָשׁ|נִשְׁאָר|מַסְכִּים|אֲנִי דָּוִד')
 def he(t,v=None):
     global n
